@@ -1,5 +1,6 @@
 import express from 'express';
 import cors from 'cors';
+import mongoose from 'mongoose';
 import bookRoutes from './routes/books.js';
 
 const app = express();
@@ -13,7 +14,16 @@ app.use(cors({ origin: allowedOrigins }));
 app.use(express.json());
 
 app.get('/', (req, res) => res.json({ message: 'Library Book Manager API is running' }));
-app.use('/api/books', bookRoutes);
+// Connect to the database before handling a request, if not connected yet.
+// Needed on Vercel, where server.js may not be the file that starts the app.
+async function connectDatabase(req, res, next) {
+  if (mongoose.connection.readyState !== 1) {
+    await mongoose.connect(process.env.MONGODB_URI);
+  }
+  next();
+}
+
+app.use('/api/books', connectDatabase, bookRoutes);
 
 // Unknown addresses
 app.use((req, res) => res.status(404).json({ message: 'Route not found' }));
