@@ -1,0 +1,170 @@
+{
+  "info": {
+    "name": "Library Book Manager",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5000"
+    },
+    {
+      "key": "id",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "1 Create book (201)",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/books",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Emma\",\n  \"author\": \"Jane Austen\",\n  \"genre\": \"Fiction\",\n  \"publishedYear\": 1815\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "if (pm.response.code === 201) pm.collectionVariables.set('id', pm.response.json()._id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "2 Create book, missing fields (400)",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/books",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"\"\n}"
+        }
+      }
+    },
+    {
+      "name": "3 Get all books (200)",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/books",
+        "header": []
+      }
+    },
+    {
+      "name": "4 Get one book (200)",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/books/{{id}}",
+        "header": []
+      }
+    },
+    {
+      "name": "5 Get unknown book (404)",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/books/000000000000000000000000",
+        "header": []
+      }
+    },
+    {
+      "name": "6 Replace book with PUT (200)",
+      "request": {
+        "method": "PUT",
+        "url": "{{baseUrl}}/api/books/{{id}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Emma\",\n  \"author\": \"Jane Austen\",\n  \"genre\": \"Fiction\",\n  \"publishedYear\": 1815\n}"
+        }
+      }
+    },
+    {
+      "name": "7 Issue book with PATCH (200)",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/api/books/{{id}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"isAvailable\": false\n}"
+        }
+      }
+    },
+    {
+      "name": "8 Update with bad data (400)",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/api/books/{{id}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"publishedYear\": \"abc\"\n}"
+        }
+      }
+    },
+    {
+      "name": "9 Update unknown book (404)",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/api/books/000000000000000000000000",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"isAvailable\": true\n}"
+        }
+      }
+    },
+    {
+      "name": "10 Delete book (200)",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/api/books/{{id}}",
+        "header": []
+      }
+    },
+    {
+      "name": "11 Delete it again (404)",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/api/books/{{id}}",
+        "header": []
+      }
+    }
+  ]
+}
